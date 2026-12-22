@@ -107,6 +107,8 @@ figcaption .tags{margin-top:.5rem}
 .tag.k-vr{background:#ffffff;border-color:#ffffff;color:#1a0b2e}
 .i-vr{aspect-ratio:1.000;-webkit-mask-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc+PHBhdGggZmlsbD0nIzAwMCcgZmlsbC1ydWxlPSdldmVub2RkJyBkPSdNNCA2aDE2YTMgMyAwIDAgMSAzIDN2NmEzIDMgMCAwIDEtMyAzaC00LjJhMiAyIDAgMCAxLTEuNy0xbC0uNi0xYTEuNyAxLjcgMCAwIDAtMyAwbC0uNiAxYTIgMiAwIDAgMS0xLjcgMUg0YTMgMyAwIDAgMS0zLTNWOWEzIDMgMCAwIDEgMy0zek03LjUgOS41YTIuNSAyLjUgMCAxIDAgMCA1IDIuNSAyLjUgMCAwIDAgMC01ek0xNi41IDkuNWEyLjUgMi41IDAgMSAwIDAgNSAyLjUgMi41IDAgMCAwIDAtNXonLz48L3N2Zz4=);mask-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc+PHBhdGggZmlsbD0nIzAwMCcgZmlsbC1ydWxlPSdldmVub2RkJyBkPSdNNCA2aDE2YTMgMyAwIDAgMSAzIDN2NmEzIDMgMCAwIDEtMyAzaC00LjJhMiAyIDAgMCAxLTEuNy0xbC0uNi0xYTEuNyAxLjcgMCAwIDAtMyAwbC0uNiAxYTIgMiAwIDAgMS0xLjcgMUg0YTMgMyAwIDAgMS0zLTNWOWEzIDMgMCAwIDEgMy0zek03LjUgOS41YTIuNSAyLjUgMCAxIDAgMCA1IDIuNSAyLjUgMCAwIDAgMC01ek0xNi41IDkuNWEyLjUgMi41IDAgMSAwIDAgNSAyLjUgMi41IDAgMCAwIDAtNXonLz48L3N2Zz4=)}
 .tag.k-mobile{background:#6b7078;border-color:#b4b9c2;color:#fff}
+.i-games{aspect-ratio:1.000;-webkit-mask-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNy41IDUuNWg5YTUgNSAwIDAgMSA0LjkgNGwxLjUgNi42YTIuOSAyLjkgMCAwIDEtNSAyLjVMMTUuNDAwIDE2SDguNjAwbC0yLjUwMCAyLjYwMGEyLjkwMCAyLjkwMCAwIDAgMS01LTIuNTAwTDIuNjAwIDkuNTAwYTUgNSAwIDAgMSA0LjkwMC00ek03LjIwMCA4djEuNzAwSDUuNTAwdjEuNjAwaDEuNzAwVjEzaDEuNjAwdi0xLjcwMGgxLjcwMFY5LjcwMEg4LjgwMFY4ek0xNSAxMC44MDBhMS4xMDAgMS4xMDAgMCAxIDAgMCAyLjIwMCAxLjEwMCAxLjEwMCAwIDAgMCAwLTIuMjAwek0xNy4zMDAgOGExLjEwMCAxLjEwMCAwIDEgMCAwIDIuMjAwIDEuMTAwIDEuMTAwIDAgMCAwIDAtMi4yMDB6Ii8+PC9zdmc+);mask-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNy41IDUuNWg5YTUgNSAwIDAgMSA0LjkgNGwxLjUgNi42YTIuOSAyLjkgMCAwIDEtNSAyLjVMMTUuNDAwIDE2SDguNjAwbC0yLjUwMCAyLjYwMGEyLjkwMCAyLjkwMCAwIDAgMS01LTIuNTAwTDIuNjAwIDkuNTAwYTUgNSAwIDAgMSA0LjkwMC00ek03LjIwMCA4djEuNzAwSDUuNTAwdjEuNjAwaDEuNzAwVjEzaDEuNjAwdi0xLjcwMGgxLjcwMFY5LjcwMEg4LjgwMFY4ek0xNSAxMC44MDBhMS4xMDAgMS4xMDAgMCAxIDAgMCAyLjIwMCAxLjEwMCAxLjEwMCAwIDAgMCAwLTIuMjAwek0xNy4zMDAgOGExLjEwMCAxLjEwMCAwIDEgMCAwIDIuMjAwIDEuMTAwIDEuMTAwIDAgMCAwIDAtMi4yMDB6Ii8+PC9zdmc+)}
+.i-setup{aspect-ratio:1.000;-webkit-mask-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTIyLjcwMCAxOWwtOS4xMDAtOS4xMDBjLjkwMC0yLjMwMC40MDAtNS0xLjUwMC02LjkwMC0yLTItNS0yLjQwMC03LjQwMC0xLjMwMEw5IDYgNiA5IDEuNjAwIDQuNzAwQy40MDAgNy4xMDAuOTAwIDEwLjEwMCAyLjkwMCAxMi4xMDBjMS45MDAgMS45MDAgNC42MDAgMi40MDAgNi45MDAgMS41MDBsOS4xMDAgOS4xMDBjLjQuNCAxIC40IDEuNDAwIDBsMi4zMDAtMi4zMDBjLjUtLjQuNTAwLTEuMTAwLjEtMS40MDB6Ii8+PC9zdmc+);mask-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTIyLjcwMCAxOWwtOS4xMDAtOS4xMDBjLjkwMC0yLjMwMC40MDAtNS0xLjUwMC02LjkwMC0yLTItNS0yLjQwMC03LjQwMC0xLjMwMEw5IDYgNiA5IDEuNjAwIDQuNzAwQy40MDAgNy4xMDAuOTAwIDEwLjEwMCAyLjkwMCAxMi4xMDBjMS45MDAgMS45MDAgNC42MDAgMi40MDAgNi45MDAgMS41MDBsOS4xMDAgOS4xMDBjLjQuNCAxIC40IDEuNDAwIDBsMi4zMDAtMi4zMDBjLjUtLjQuNTAwLTEuMTAwLjEtMS40MDB6Ii8+PC9zdmc+)}
 .i-mobile{aspect-ratio:1.000;-webkit-mask-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc+PHBhdGggZmlsbD0nIzAwMCcgZmlsbC1ydWxlPSdldmVub2RkJyBkPSdNOCAxLjVoOGEyIDIgMCAwIDEgMiAydjE3YTIgMiAwIDAgMS0yIDJIOGEyIDIgMCAwIDEtMi0ydi0xN2EyIDIgMCAwIDEgMi0yek04IDQuNWg4djEySDh6TTEyIDE4YTEuMSAxLjEgMCAxIDAgMCAyLjIgMS4xIDEuMSAwIDAgMCAwLTIuMnonLz48L3N2Zz4=);mask-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc+PHBhdGggZmlsbD0nIzAwMCcgZmlsbC1ydWxlPSdldmVub2RkJyBkPSdNOCAxLjVoOGEyIDIgMCAwIDEgMiAydjE3YTIgMiAwIDAgMS0yIDJIOGEyIDIgMCAwIDEtMi0ydi0xN2EyIDIgMCAwIDEgMi0yek04IDQuNWg4djEySDh6TTEyIDE4YTEuMSAxLjEgMCAxIDAgMCAyLjIgMS4xIDEuMSAwIDAgMCAwLTIuMnonLz48L3N2Zz4=)}
 
 .vid{margin:0;border-radius:.9rem;overflow:hidden;background:hsl(var(--h) 100% 60% / .05);border:1px solid hsl(var(--h) 100% 72% / .35);transition:box-shadow .2s,border-color .2s}
@@ -400,3 +402,31 @@ footer{max-width:72rem;margin:0 auto;padding:0 1.25rem 3rem;color:var(--muted);f
 /* full-bio popup on hover */
 .tip{position:fixed;left:0;top:0;z-index:60;max-width:min(22rem,calc(100vw - 16px));padding:.6rem .85rem;border-radius:.75rem;background:rgba(26,13,46,.97);border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff;font-size:.9rem;line-height:1.4;font-weight:500;pointer-events:none;opacity:0;transition:opacity .12s}
 .tip.on{opacity:1}
+
+/* first-visit Discord popup */
+.welcome{width:min(29rem,calc(100vw - 2rem));padding:0;border-radius:1.3rem;border:1px solid hsl(275 90% 82% / .45);background:rgb(26,13,46);color:#fff;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.welcome[open]{padding:1.8rem 1.6rem 1.6rem}
+.welcome::backdrop{background:rgba(6,2,14,.75)}
+.welcome h2{display:block;width:auto;text-align:center;margin:0 0 .4rem;font:700 1.6rem/1.2 var(--head)}
+.welcome p{margin:0 0 1.3rem}
+.wrow{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.welcome .btn{display:inline-flex;align-items:center;gap:.6rem;margin:0;cursor:pointer}
+.welcome .btn.p{background:hsl(275 70% 55%);border-color:hsl(275 90% 82% / .7)}
+.welcome .btn.p:hover{background:hsl(275 70% 48%)}
+.welcome .btn svg{width:1.3rem;height:1.3rem;fill:currentColor}
+
+/* notes under a tutorial video */
+.vgrid.wide{align-items:start}
+.vid{min-width:0}
+.notes{margin-top:.9rem;border-top:1px solid hsl(var(--h) 90% 82% / .25);padding-top:.8rem;font-weight:500}
+.notes summary{cursor:pointer;width:max-content;font-family:var(--head);font-weight:700}
+.note{margin-top:.9rem}
+.ntop{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.4rem}
+.ntop h4{margin:0;font:700 .95rem var(--head)}
+.copy{margin-left:auto;padding:.3rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:600 .82rem var(--head);cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.18)}
+.note pre{margin:0;padding:.8rem .9rem;overflow-x:auto;border-radius:.7rem;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);font:500 .84rem/1.55 var(--mono)}
+.note pre code{font:inherit;background:none;padding:0;border:0;border-radius:0}
+.note ul{margin:0;padding-left:1.1rem}
+.note li{margin:.25rem 0;overflow-wrap:anywhere}
+.note a{text-decoration:underline;text-underline-offset:3px}

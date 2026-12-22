@@ -6,6 +6,8 @@
 <title>Tutorials – Tyke’s Sources</title>
 <meta name="description" content="Tutorials made by me. for any request please join my discord!">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -62,13 +64,13 @@ function hub(){
 function groupPage(i){
   const g=TUT[i],h=PAL[i%PAL.length];
   document.title=g.name+" – Tutorials – "+TITLE;
-  hero(g.name,"Here are videos for this topic for any help join my discord!",[plural(g.links.length,"video")],h);
+  hero(g.name,"Here are videos for this topic for any help join my discord!",[g.links.length?plural(g.links.length,"video"):"Coming soon"],h);
   const sec=mk("section","sec");sec.style.setProperty("--h",h);
   const cr=mk("nav","crumbs");cr.setAttribute("aria-label","Breadcrumb");
   const all=mk("a",null,"Tutorials");all.href="tutorials.html#";
   cr.append(all,mk("span","sep","/"),mk("span",null,g.name));
   const grid=mk("div","vgrid wide");g.links.forEach(l=>grid.appendChild(video(l)));
-  sec.append(cr,reveal(grid));
+  sec.append(cr,g.links.length?reveal(grid):empty());
   const pg=mk("div","pager"),card=(t,k,dir)=>{const a=mk("a","pcard "+dir);a.href="tutorials.html#"+t.id;a.style.setProperty("--h",PAL[k%PAL.length]);a.append(mk("small",null,dir==="prev"?"Previous":"Next"),mk("b",null,t.name));return a};
   if(TUT[i-1])pg.appendChild(card(TUT[i-1],i-1,"prev"));
   if(TUT[i+1])pg.appendChild(card(TUT[i+1],i+1,"next"));

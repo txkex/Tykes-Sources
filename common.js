@@ -7,10 +7,28 @@ const LOGOS=[];
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
 const pretty=u=>{const p=hostOf(u).split(".");const w=p.length>1?p[p.length-2]:p[0];return w.charAt(0).toUpperCase()+w.slice(1)};
 const slug=(s,i)=>"s-"+i+"-"+s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const YT=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/;
+const YT=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/;
 const VID=/\.(mp4|webm|ogv|mov|m4v)(\?.*)?$/i;
-/* file hosts that serve a video straight from an address without .mp4 on the end */
-const HOSTVID=/^https?:\/\/(pixeldrain\.com\/api\/file\/)/i;
+/* video sites with their own player: [address, player address, true if the address could also be something other than a video] */
+const EMBEDS=[
+  [/^https?:\/\/(?:www\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/i,m=>"https://player.vimeo.com/video/"+m[1]+(m[2]?"?h="+m[2]:"")],
+  [/^https?:\/\/(?:www\.)?streamable\.com\/(?:e\/)?(\w+)/i,m=>"https://streamable.com/e/"+m[1]],
+  [/^https?:\/\/(?:(?:www\.)?dailymotion\.com\/video|dai\.ly)\/(\w+)/i,m=>"https://geo.dailymotion.com/player.html?video="+m[1]],
+  [/^https?:\/\/(?:www\.|m\.)?twitch\.tv\/videos\/(\d+)/i,m=>"https://player.twitch.tv/?autoplay=false&video="+m[1]+"&parent="+location.hostname],
+  [/^https?:\/\/(?:clips\.twitch\.tv\/|(?:www\.|m\.)?twitch\.tv\/\w+\/clip\/)([\w-]+)/i,m=>"https://clips.twitch.tv/embed?autoplay=false&clip="+m[1]+"&parent="+location.hostname],
+  [/^https?:\/\/(?:www\.)?tiktok\.com\/@[\w.-]+\/video\/(\d+)/i,m=>"https://www.tiktok.com/player/v1/"+m[1]],
+  [/^https?:\/\/(?:www\.)?loom\.com\/(?:share|embed)\/(\w+)/i,m=>"https://www.loom.com/embed/"+m[1]],
+  [/^https?:\/\/(?:www\.)?rumble\.com\/embed\/(\w+)/i,m=>"https://rumble.com/embed/"+m[1]+"/"],
+  [/^https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/i,m=>"https://drive.google.com/file/d/"+m[1]+"/preview",true],
+  [/^https?:\/\/(?:www\.)?archive\.org\/(?:details|embed)\/([^\/?#]+)/i,m=>"https://archive.org/embed/"+m[1],true]
+];
+function embedOf(url,sure){
+  for(const [re,to,maybe] of EMBEDS){const m=(sure||!maybe)&&url.match(re);if(m)return to(m)}
+  return null;
+}
+/* share pages whose video file sits at a slightly different address */
+const fileUrl=u=>u.replace(/^(https?:\/\/pixeldrain\.com)\/u\/(\w+).*$/i,"$1/api/file/$2")
+  .replace(/^(https?:\/\/(?:www\.)?dropbox\.com\/[^?#]+)(\?[^#]*)?.*$/i,(m,p,q)=>{const s=new URLSearchParams(q||"");s.delete("dl");s.set("raw","1");return p+"?"+s});
 function logo3d(el,text,n,gap){
   el.setAttribute("aria-label",text);el.textContent="";
   const w=mk("span","l3");w.setAttribute("aria-hidden","true");
@@ -53,7 +71,7 @@ function tilt(el){
   return el;
 }
 /* known tags get a brand colour and icon; any other tag stays a plain purple bubble */
-const KINDS={xbox:"xbox xbox360 xboxone xboxseries",playstation:"playstation ps ps1 ps2 ps3 ps4 ps5 psp psvita vita",nintendo:"nintendo switch wii wiiu 3ds ds gamecube n64",pc:"pc windows",vr:"vr quest oculus psvr",mobile:"mobile android ios iphone phone"},TAGKIND={};
+const KINDS={xbox:"xbox xbox360 xboxone xboxseries",playstation:"playstation ps ps1 ps2 ps3 ps4 ps5 psp psvita vita",nintendo:"nintendo switch wii wiiu 3ds ds gamecube n64",pc:"pc windows",vr:"vr quest oculus psvr",mobile:"mobile android ios iphone phone",games:"games game",setup:"setup guide"},TAGKIND={};
 for(const k in KINDS)KINDS[k].split(" ").forEach(t=>TAGKIND[t]=k);
 function tagRow(tags,W){const r=mk("span","tags");
   tags.forEach(x=>{const k=TAGKIND[x.toLowerCase()],s=mk("span","tag"+(k?" k-"+k:""));
@@ -70,13 +88,37 @@ function tile(l,W,crumb,flat){
   const title=l.title||pretty(l.url);
   const ico=mk("span","ico");const img=new Image();img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
   img.src="https://icons.duckduckgo.com/ip3/"+hostOf(l.url)+".ico";
-  img.onload=()=>ico.classList.add("fav");img.onerror=()=>{img.remove();ico.textContent=title.charAt(0).toUpperCase()};
+  const letter=()=>{img.remove();ico.textContent=title.charAt(0).toUpperCase()};
+  /* some sites only have a blank 1x1 icon: show the letter instead */
+  img.onload=()=>img.naturalWidth>1?ico.classList.add("fav"):letter();img.onerror=letter;
   ico.appendChild(img);
   const t=mk("span","txt");t.append(put(mk("span","name"),title,W));if(l.desc){t.appendChild(put(mk("span","desc"),l.desc,W));a.dataset.tip=l.desc}t.appendChild(put(mk("span","host"),hostOf(l.url),W));if(l.tags&&l.tags.length)t.appendChild(tagRow(l.tags,W));if(crumb)t.appendChild(mk("span","crumb",crumb));
   a.append(ico,t);if(l.star)a.appendChild(starEl());return flat?a:tilt(a);
 }
+/* notes under a video: a block of only links becomes a link list, anything else a code box with a Copy button */
+function notesEl(notes){
+  const d=mk("details","notes");d.appendChild(mk("summary",null,"Notes"));
+  notes.forEach(n=>{
+    const text=n.lines.join("\n").replace(/^(?:[ \t]*\n)+/,"").trimEnd();if(!text)return;
+    const rows=text.split("\n").map(x=>x.trim()).filter(Boolean),b=mk("div","note"),top=mk("div","ntop");
+    if(n.title)top.appendChild(mk("h4",null,n.title));
+    if(rows.every(x=>/^https?:\/\//i.test(x))){
+      const ul=mk("ul");rows.forEach(x=>{const s=splitLine(x),li=mk("li"),a=mk("a",null,s.title||s.url);a.href=s.url;li.appendChild(a);ul.appendChild(li)});
+      b.append(top,ul);
+    }else{
+      const c=mk("button","copy","Copy");c.type="button";c.setAttribute("aria-label","Copy "+(n.title||"code"));
+      const pre=mk("pre");pre.tabIndex=0;pre.appendChild(mk("code",null,text));
+      c.onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(text)}catch(e){
+          const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);ok=document.execCommand("copy")}
+        c.textContent=ok?"Copied":"Press Ctrl+C";setTimeout(()=>{c.textContent="Copy"},1600)};
+      top.appendChild(c);b.append(top,pre);
+    }
+    d.appendChild(b);
+  });
+  return d;
+}
 function video(l,W,crumb){
-  if(!l.yt&&!l.file)return tile(l,W,crumb);
+  if(!l.yt&&!l.embed&&!l.file)return tile(l,W,crumb);
   const c=mk("figure","vid"),f=mk("div","frame");
   if(l.yt){
     const b=mk("button","play");b.type="button";b.setAttribute("aria-label","Play "+(l.title||"video"));
@@ -84,12 +126,15 @@ function video(l,W,crumb){
     b.onclick=()=>{const i=document.createElement("iframe");i.src="https://www.youtube-nocookie.com/embed/"+l.yt+"?autoplay=1&rel=0";
       i.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";i.allowFullscreen=true;i.title=l.title||"Video";f.replaceChildren(i)};
     f.appendChild(b);
+  }else if(l.embed){
+    const i=document.createElement("iframe");i.loading="lazy";i.src=l.embed;i.allow="encrypted-media; picture-in-picture; fullscreen";i.allowFullscreen=true;i.title=l.title||"Video";
+    f.appendChild(i);
   }else{
-    const v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.src=l.url+(l.url.includes("#")?"":"#t=0.1");
-    v.onerror=()=>{const m=mk("div","vfail");m.append(mk("p",null,"This video could not load. It may be offline or the file host may be down."));const a=mk("a","btn s","Open the file");a.href=l.url;m.appendChild(a);f.replaceChildren(m)};
+    const v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.src=fileUrl(l.url)+(l.url.includes("#")?"":"#t=0.1");
+    v.onerror=()=>{const m=mk("div","vfail");m.append(mk("p",null,"This video can’t play here. Open it on its own page instead."));const a=mk("a","btn s","Watch the video");a.href=l.url;m.appendChild(a);f.replaceChildren(m)};
     f.appendChild(v);
   }
-  const fc=mk("figcaption");fc.appendChild(put(mk("span"),l.title||"Tutorial video",W));if(l.star)fc.appendChild(starEl(true));if(l.desc)fc.appendChild(put(mk("span","vdesc"),l.desc,W));if(l.tags&&l.tags.length)fc.appendChild(tagRow(l.tags,W));if(crumb)fc.appendChild(mk("span","vcrumb",crumb));c.append(f,fc);return c;
+  const fc=mk("figcaption");fc.appendChild(put(mk("span"),l.title||"Tutorial video",W));if(l.star)fc.appendChild(starEl(true));if(l.desc)fc.appendChild(put(mk("span","vdesc"),l.desc,W));if(l.tags&&l.tags.length)fc.appendChild(tagRow(l.tags,W));if(crumb)fc.appendChild(mk("span","vcrumb",crumb));if(l.notes&&l.notes.length)fc.appendChild(notesEl(l.notes));c.append(f,fc);return c;
 }
 function put(el,text,W){
   el.textContent="";
@@ -108,11 +153,19 @@ function stepLogos(){
 /* ---- tutorials: every group is its own page, reached from an icon button ---- */
 const tutSlug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function parseTut(text){
-  const out=[],used={};let cur=null;
+  const out=[],used={};let cur=null,note=null;
   const open=(name,kind)=>{let id=tutSlug(name)||"group";if(used[id])id+="-"+(++used[id]);else used[id]=1;
     cur={name,id,kind:kind&&TAGKIND[kind]||null,links:[]};out.push(cur)};
   for(const raw of text.split(/\r?\n/)){
     const line=raw.trim();
+    /* [notes] ... [/notes] under a video: --Title-- starts a block, everything else is kept exactly as written */
+    if(note){
+      const h=line.match(/^--\s*(.+?)\s*--$/);
+      if(/^\[\/notes\]$/i.test(line))note=null;
+      else if(h)note.push({title:h[1],lines:[]});
+      else{if(!note.length)note.push({title:"",lines:[]});note[note.length-1].lines.push(raw)}
+      continue}
+    if(/^\[notes\]$/i.test(line)){const l=cur&&cur.links[cur.links.length-1];note=[];if(l)l.notes=note;continue}
     if(!line||line.startsWith("//"))continue;
     if(line.startsWith("#")){
       let kind=null;const body=line.replace(/\s\^(\S+)\s*$/,(m,k)=>{kind=k.toLowerCase().split(/[,^]/).find(x=>TAGKIND[x])||k.toLowerCase();return ""});
@@ -123,9 +176,9 @@ function parseTut(text){
     /* url | Title | Description  (the &&description&& form works too) */
     const bar=title.indexOf("|");if(bar>=0){if(!desc)desc=title.slice(bar+1).trim();title=title.slice(0,bar).trim()}
     const y=url.match(YT);
-    cur.links.push({url,title,desc,tags,star,yt:y?y[1]:null,file:!y&&(forceVid||VID.test(url)||HOSTVID.test(url))});
+    cur.links.push({url,title,desc,tags,star,yt:y?y[1]:null,embed:y?null:embedOf(url,true),file:!y});
   }
-  return out.filter(g=>g.links.length);
+  return out;
 }
 /* icon for a group: the ^kind on its heading, else a kind tag on one of its videos, else a word in its name */
 function tutKind(g){
@@ -142,7 +195,7 @@ function tutIcon(g){
 function tutBtn(g,i){
   const a=mk("a","tbtn");a.href="tutorials.html#"+g.id;a.style.setProperty("--h",PAL[i%PAL.length]);
   const n=g.links.length,info=mk("span","tinfo"),go=mk("span","go");go.setAttribute("aria-hidden","true");go.appendChild(mk("span","chev"));
-  info.append(mk("span","tname",g.name),mk("span","tcount",n+(n===1?" video":" videos")));
+  info.append(mk("span","tname",g.name),mk("span","tcount",n?n+(n===1?" video":" videos"):"Coming soon"));
   a.append(tutIcon(g),info,go);
   return tilt(a);
 }
@@ -182,4 +235,19 @@ const DISCORD_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 
   document.addEventListener("focusout",hide);
   document.addEventListener("scroll",hide,true);
   document.documentElement.addEventListener("mouseleave",hide);
+})();
+
+/* first-visit popup: shown once per browser, remembered in localStorage. Delete this block to turn it off */
+(()=>{
+  const KEY="tyke-welcome";
+  try{if(localStorage.getItem(KEY))return;localStorage.setItem(KEY,"1")}catch(e){return}
+  const d=mk("dialog","welcome");if(!d.showModal)return;
+  d.setAttribute("aria-labelledby","welcome-t");
+  const h=mk("h2",null,"Need help?"),row=mk("div","wrow"),join=mk("a","btn p"),no=mk("button","btn s","Maybe later");
+  h.id="welcome-t";join.href="https://discord.gg/JWGgkWvyWD";join.innerHTML=DISCORD_SVG+"<span>Join the Discord</span>";
+  no.type="button";no.onclick=()=>d.close();
+  row.append(join,no);d.append(h,mk("p",null,"Join my Discord and I will help you out."),row);
+  d.addEventListener("click",e=>{if(e.target===d)d.close()});
+  d.addEventListener("close",()=>d.remove());
+  document.body.appendChild(d);d.showModal();
 })();

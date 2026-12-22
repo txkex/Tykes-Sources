@@ -158,7 +158,7 @@ https://www.youtube.com/watch?v=LMPFW2s6UEc &&Xbox Dev Mode is free now, and it 
 @@Internet Safety@@
 https://ublockorigin.com/ &&Adblock used to block malicious ads on many sites&& $starred
 https://www.virustotal.com &&A virtual sandbox to check for malware in uploaded files&& $starred
-https://rentry.co/piracy-faq-virustotal &&Frequently asked questions about VirusTotal&&\
+https://rentry.co/piracy-faq-virustotal &&Frequently asked questions about VirusTotal&&
 https://tailscale.com/ &&VPN Tunnel for your home network (alternative to opening a port)&& $starred
 https://fmhy.samidy.com/ &&List of well known websites being constantly monitored and maintained by the community&& $starred
 https://www.reddit.com/r/Piracy/wiki/megathread/ &&Reddit's Piracy Megathread is one of the most trusted places for media and is kept maintained&&
@@ -176,22 +176,19 @@ https://artistgrid.cx/ &&Unreleased Artist Music&&
 https://github.com/tranxuanthang/lrcget &&Grabs Lyric files for your music&& $starred
 https://limusic.app/ &&Limusic is a lightweight YouTube Music player for your computer and your phone. Search anything, hit play, and listen without ads, with your playlists, your library, synced lyrics and friends listening along.&& $starred
 https://github.com/SpotX-Official/SpotX &&SpotX patcher used for patching the desktop version of Spotify&& $starred
-https://spicetify.app/ &&Themes. Extensions. Custom apps.
-The ultimate Spotify customization toolkit.&& $starred
+https://spicetify.app/ &&Themes. Extensions. Custom apps. The ultimate Spotify customization toolkit.&& $starred
 https://github.com/spotbye/Flacora &&Download tracks in true FLAC from Tidal, Qobuz, Amazon Music & Deezer — no account required.&& $starred
 
 @@Movies & TV Shows@@
 https://arrowtv.net/ &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&& $starred
-https://www.movy.sx/ &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&& $starred
 https://cinejoy.pk/ &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&& $starred
 https://7movies.ws/ &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&& $starred
-https://cinecat.eu/ &&Watch free movies online 4K / External Subs / Ad-Toggle&&
 https://popcornmovies.st/ &&Watch free movies online 4K / External Subs / Ad-Toggle&&
 https://atlantic.bz/ &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&&
 https://flystream.net/ &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&&
 https://sweetfox.st/ &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&&
 https://shuttletv.pk/ &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&&
-https://moanatv.lfmx.app &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&&
+https://moanatv.live &&Watch free movies online 4K / Dual Audio / External Subs / Ad-Toggle&&
 https://nepu.io/ &&Watch free movies online 4K&&
 https://kotoplay.to/ &&Watch free anime Sub/Dub&& $starred
 https://reanime.cz/ &&Watch free anime Sub/Dub&&
@@ -209,8 +206,7 @@ https://shrublibrary.pages.dev/ &&Search apps, repos, and sideloading sources in
 
 @@Useful Apps@@
 https://moonlight-stream.org/ &&Moonlight allows you to play your PC games on almost any device, whether you're in another room or miles away from your gaming rig.&&
-https://vpn.net/ &&LogMeIn Hamachi is a hosted VPN service that lets you securely extend LAN-like networks
-to distributed teams, mobile workers and your gamer friends alike. In minutes &&
+https://vpn.net/ &&LogMeIn Hamachi is a hosted VPN service that lets you securely extend LAN-like networks to distributed teams, mobile workers and your gamer friends alike.&&
 https://rufus.ie &&Create bootable USB drives the easy way&& $starred
 https://plutonium.pw/ &&Custom Call of duty servers&&
 https://windhawk.net/ &&The customization marketplace for Windows and programs&& $starred
@@ -236,10 +232,10 @@ function parseSites(text){
     let m=line.match(/^@@\s*(.+?)\s*@{1,2}$/)||line.match(/^\*\*\s*(.+?)\s*\*{1,2}$/);if(m){newSec(m[1]);continue}
     m=line.match(/^#+\s*(.+?)[\s#]*$/);if(m){if(legacy){newSec(m[1]);newGrp(null)}else newGrp(m[1]);continue}
     const {url,title,desc,tags,star,forceVid}=splitLine(line);
-    const y=url.match(YT),f=!y&&(forceVid||VID.test(url));
-    if(!y&&!f&&!/^https?:\/\//i.test(url))continue;
+    const y=url.match(YT),em=y?null:embedOf(url,forceVid),f=!y&&!em&&(forceVid||VID.test(url));
+    if(!y&&!em&&!f&&!/^https?:\/\//i.test(url))continue;
     if(!grp)newGrp(null);
-    if(y||f){grp.videos.push({url,title,desc,tags,star,yt:y?y[1]:null,file:f});continue}
+    if(y||em||f){grp.videos.push({url,title,desc,tags,star,yt:y?y[1]:null,embed:em,file:f});continue}
     grp.links.push({url,title,desc,tags,star});
   }
   secs.forEach(x=>x.groups=x.groups.filter(g=>g.links.length||g.videos.length));
@@ -348,10 +344,12 @@ function runSearch(){
   if(!W.length){P.hidden=true;return}
   searchView(P,W,raw);P.scrollTop=0;P.hidden=false;
 }
+/* moves only the top bar; scrollIntoView here would cancel the page's own scroll */
+function centerChip(c){const n=$("nav"),a=c.getBoundingClientRect(),b=n.getBoundingClientRect();n.scrollTo({left:n.scrollLeft+a.left-b.left-(b.width-a.width)/2,behavior:RM?"auto":"smooth"})}
 function observe(){
   if(io)io.disconnect();if(io2)io2.disconnect();
   io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
-    document.querySelectorAll(".chip").forEach(c=>{const on=c.dataset.id===e.target.id;c.classList.toggle("on",on);if(on)c.scrollIntoView({block:"nearest",inline:"center"})});
+    document.querySelectorAll(".chip").forEach(c=>{const on=c.dataset.id===e.target.id;c.classList.toggle("on",on);if(on)centerChip(c)});
   }}),{rootMargin:"-30% 0px -60% 0px"});
   io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io2.unobserve(e.target)}}),{threshold:.08});
   document.querySelectorAll(".sec").forEach(s=>io.observe(s));
