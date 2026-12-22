@@ -31,7 +31,7 @@ function parse(text, allVideos) {
     if ((m = line.match(/^@@\s*(.+?)\s*@{1,2}$/))) { section = m[1]; group = ""; continue; }
     if (line.startsWith("#")) { group = line.replace(/\s\^\S+\s*$/, "").replace(/^#+\s*|[\s#]+$/g, ""); continue; }
     const forced = /\s\$video(\s|$)/i.test(line);
-    line = line.replace(/&&[\s\S]*?(?:&&|$)/, " ").replace(/(^|\s)(\^\S+|\$(star(red)?|video))(?=\s|$)/gi, " ");
+    line = line.replace(/&&[\s\S]*?(?:&&|$)/, " ").replace(/(^|\s)(\^\S+|\$(star(red)?|video|preview=\d+|new=[\d-]+))(?=\s|$)/gi, " ");
     const [url, title] = line.split("|").map(s => s.trim());
     if (!/^https?:\/\//i.test(url) && !(allVideos && VIDEO.test(url))) continue;
     items.push({ url, name: title || nameOf(url), section: allVideos ? "Tutorials" : section || "Other", group, place: section + "|" + group, video: allVideos || forced || VIDEO.test(url) });
@@ -141,4 +141,5 @@ async function main() {
   if (!res.ok) throw new Error("Discord refused the message (" + res.status + "). Check the DISCORD_WEBHOOK secret.");
   console.log("Posted to Discord.");
 }
-main().catch(e => { console.error(e.message); process.exit(1); });
+module.exports = { siteAt, esc };
+if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

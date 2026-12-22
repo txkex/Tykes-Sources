@@ -45,7 +45,9 @@ a{color:inherit;text-decoration:none}
 .soc svg{width:1.55rem;height:1.55rem;fill:currentColor;display:block}
 .btn:hover{background:rgba(255,255,255,.14)}
 .scene{position:relative;display:grid;place-items:center;height:24rem}
-.pad{display:block;width:clamp(16rem,38vw,30rem);aspect-ratio:4/3;}
+.pad{display:block;width:clamp(16rem,38vw,30rem);aspect-ratio:4/3;pointer-events:none}
+/* the drawing area is taller than the space it takes up, so the controller is not cut off while it tips and spins in */
+.hero:not(.slim):not(.center) .pad{--pw:clamp(16rem,38vw,30rem);width:var(--pw);height:calc(var(--pw)*1.12);aspect-ratio:auto;margin:calc(var(--pw)*-.185) 0}
 .hero h1,.brand{position:relative}
 @media (min-width:52.01rem){.brand{width:12rem}}
 
@@ -370,7 +372,7 @@ footer{max-width:72rem;margin:0 auto;padding:0 1.25rem 3rem;color:var(--muted);f
   .hero.slim .pad,.faqpage .hero.slim .pad{width:8.5rem}
   .hero.slim{padding-top:.5rem}
   .hero:not(.slim) .scene{height:12rem}
-  .hero:not(.slim) .pad{width:min(15rem,60vw)}
+  .hero:not(.slim):not(.center) .pad{--pw:min(15rem,60vw)}
   .wrap{padding-left:1rem;padding-right:1rem}
 }
 @media (max-width:26rem){
@@ -430,3 +432,22 @@ footer{max-width:72rem;margin:0 auto;padding:0 1.25rem 3rem;color:var(--muted);f
 .note ul{margin:0;padding-left:1.1rem}
 .note li{margin:.25rem 0;overflow-wrap:anywhere}
 .note a{text-decoration:underline;text-underline-offset:3px}
+
+/* phones cannot hover to see the full bio, so show all of it */
+@media (max-width:40rem),(hover:none){.tile .desc{display:block;-webkit-line-clamp:none;overflow:visible}}
+
+.nfrow{display:flex;flex-wrap:wrap;gap:.75rem}
+.nfrow .btn{margin:0}
+.tile{-webkit-touch-callout:none}
+@media (hover:none){.tile{-webkit-user-select:none;user-select:none}}
+.cmenu{position:fixed;z-index:90;left:0;top:0;width:13.5rem;padding:.4rem;border-radius:.9rem;border:1px solid hsl(275 90% 82% / .4);background:rgb(26,13,46);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.cmenu b,.cmenu p{display:block;margin:0;padding:.4rem .7rem .5rem;font-size:.85rem;line-height:1.35}
+.cmenu b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.7}
+.cmenu code{display:block;margin:0 .7rem .5rem;font-size:.75rem;overflow-wrap:anywhere;user-select:all}
+.cmenu button,.cmenu a{display:block;width:100%;box-sizing:border-box;padding:.6rem .7rem;border:0;border-radius:.6rem;background:none;color:#fff;font:600 .95rem var(--head);text-align:left;text-decoration:none;cursor:pointer}
+.cmenu button:hover,.cmenu a:hover,.cmenu button:focus-visible,.cmenu a:focus-visible{background:rgba(255,255,255,.12);outline:none}
+.cmenu .rep{color:#ff9aa8}
+/* plain play triangle for my own tutorials; the YouTube one (.yt) is only for YouTube videos */
+.pl{display:block;width:1.4rem;height:1.6rem;margin-left:.25rem;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.ico.mine{background:none}
+.ico.mine img{width:100%;height:100%;object-fit:contain;border-radius:inherit}

@@ -47,7 +47,7 @@ function logo3d(el,text,n,gap){
 function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 
 function splitLine(line){
-  let desc="";const tags=[];let star=false,forceVid=false;
+  let desc="";const tags=[];let star=false,forceVid=false,preview=0,added="";
   line=line.replace(/&&([\s\S]*?)(?:&&|$)/,(m,d)=>{desc=d.trim();return " "});
   /* tags: ^xbox ^pc  (or ^xbox,pc). Taken after the description so a ^ inside a description is left alone */
   line=line.replace(/(^|\s)\^(\S+)/g,(m,sp,t)=>{
@@ -57,8 +57,12 @@ function splitLine(line){
   line=line.replace(/(^|\s)\$star(?:red)?(?=\s|$)/gi,()=>{star=true;return " "});
   /* $video marks a link as a video file when its address has no .mp4 etc. */
   line=line.replace(/(^|\s)\$video(?=\s|$)/gi,()=>{forceVid=true;return " "});
+  /* $preview=45 shows the picture from 45 seconds in; the video still plays from the start */
+  line=line.replace(/(^|\s)\$preview=(\d+)(?=\s|$)/gi,(m,sp,n)=>{preview=+n;return " "});
+  /* $new=2026-12-22 lists it under Recently added on the main page for 30 days from that date */
+  line=line.replace(/(^|\s)\$new=(\d{4}-\d\d-\d\d)(?=\s|$)/gi,(m,sp,d)=>{added=d;return " "});
   const [u,...r]=line.split("|");
-  return {url:u.trim(),title:r.join("|").trim(),desc,tags,star,forceVid};
+  return {url:u.trim(),title:r.join("|").trim(),desc,tags,star,forceVid,preview,added};
 }
 function tilt(el){
   if(RM)return el;
@@ -85,7 +89,7 @@ function starEl(inline){
 }
 function tile(l,W,crumb,flat){
   const a=mk("a","tile"+(l.star?" starred":""));a.href=l.url;
-  const title=l.title||pretty(l.url);
+  const title=l.title||pretty(l.url);a.rep={title,url:l.url};
   const ico=mk("span","ico");const img=new Image();img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
   img.src="https://icons.duckduckgo.com/ip3/"+hostOf(l.url)+".ico";
   const letter=()=>{img.remove();ico.textContent=title.charAt(0).toUpperCase()};
@@ -130,7 +134,8 @@ function video(l,W,crumb){
     const i=document.createElement("iframe");i.loading="lazy";i.src=l.embed;i.allow="encrypted-media; picture-in-picture; fullscreen";i.allowFullscreen=true;i.title=l.title||"Video";
     f.appendChild(i);
   }else{
-    const v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.src=fileUrl(l.url)+(l.url.includes("#")?"":"#t=0.1");
+    const v=document.createElement("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.src=fileUrl(l.url)+(l.url.includes("#")?"":"#t="+(l.preview||.1));
+    if(l.preview)v.addEventListener("play",()=>{if(Math.abs(v.currentTime-l.preview)<1)v.currentTime=0},{once:true});
     v.onerror=()=>{const m=mk("div","vfail");m.append(mk("p",null,"This video can’t play here. Open it on its own page instead."));const a=mk("a","btn s","Watch the video");a.href=l.url;m.appendChild(a);f.replaceChildren(m)};
     f.appendChild(v);
   }
@@ -170,13 +175,13 @@ function parseTut(text){
     if(line.startsWith("#")){
       let kind=null;const body=line.replace(/\s\^(\S+)\s*$/,(m,k)=>{kind=k.toLowerCase().split(/[,^]/).find(x=>TAGKIND[x])||k.toLowerCase();return ""});
       const m=body.match(/^#+\s*(.+?)[\s#]*$/);if(m)open(m[1],kind);continue}
-    let {url,title,desc,tags,star,forceVid}=splitLine(line);
+    let {url,title,desc,tags,star,forceVid,preview,added}=splitLine(line);
     if(!/^https?:\/\//i.test(url)&&!VID.test(url))continue;
     if(!cur)open("More",null);
     /* url | Title | Description  (the &&description&& form works too) */
     const bar=title.indexOf("|");if(bar>=0){if(!desc)desc=title.slice(bar+1).trim();title=title.slice(0,bar).trim()}
     const y=url.match(YT);
-    cur.links.push({url,title,desc,tags,star,yt:y?y[1]:null,embed:y?null:embedOf(url,true),file:!y});
+    cur.links.push({url,title,desc,tags,star,preview,added,yt:y?y[1]:null,embed:y?null:embedOf(url,true),file:!y});
   }
   return out;
 }
@@ -189,7 +194,7 @@ function tutKind(g){
 }
 function tutIcon(g){
   const big=mk("span","big");big.setAttribute("aria-hidden","true");
-  const k=tutKind(g);big.appendChild(k?mk("span","ti i-"+k):mk("span","yt"));
+  const k=tutKind(g);big.appendChild(k?mk("span","ti i-"+k):mk("span","pl"));
   return big;
 }
 function tutBtn(g,i){
@@ -235,6 +240,53 @@ const DISCORD_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 
   document.addEventListener("focusout",hide);
   document.addEventListener("scroll",hide,true);
   document.documentElement.addEventListener("mouseleave",hide);
+})();
+
+/* right-click a link (hold it on a phone) for a small menu with Report dead link. Shift + right-click gives the browser's own menu */
+(()=>{
+  const DISCORD="https://discord.gg/JWGgkWvyWD";let menu=null,from=null,hold=0,sx=0,sy0=0,top0=0,block=false;
+  const find=n=>{const t=n&&n.closest?n.closest(".tile"):null;return t&&t.rep?t:null};
+  const close=back=>{if(!menu)return;menu.remove();menu=null;if(back&&from)from.focus({preventScroll:true})};
+  const copy=async s=>{try{await navigator.clipboard.writeText(s);return true}catch(e){return false}};
+  const item=(txt,fn,cls)=>{const b=mk("button",cls||null,txt);b.type="button";b.setAttribute("role","menuitem");b.onclick=fn;return b};
+  function place(x,y){const r=menu.getBoundingClientRect();
+    menu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";menu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px"}
+  function open(t,x,y){
+    close();from=t;top0=scrollY;const {title,url}=t.rep;
+    menu=mk("div","cmenu");menu.setAttribute("role","menu");menu.setAttribute("aria-label",title);
+    const report=async()=>{
+      const msg="Dead link: "+title+" "+url,ok=await copy(msg);if(!menu)return;
+      const go=mk("a",null,"Open Discord");go.href=DISCORD;go.target="_blank";go.rel="noopener";go.setAttribute("role","menuitem");go.onclick=()=>close();
+      const p=mk("p",null,ok?"Report copied. Paste it in my Discord.":"Copy this into my Discord:");
+      menu.replaceChildren(p);if(!ok)menu.appendChild(mk("code",null,msg));menu.appendChild(go);place(x,y);go.focus();
+    };
+    menu.append(mk("b",null,title),
+      item("Open in new tab",()=>{window.open(t.href,"_blank","noopener");close()}),
+      item("Copy link",async e=>{const b=e.currentTarget,ok=await copy(t.href);b.textContent=ok?"Copied":"Could not copy";setTimeout(()=>close(true),700)}),
+      item("Report dead link",report,"rep"));
+    document.body.appendChild(menu);place(x,y);menu.querySelector("button").focus({preventScroll:true});
+  }
+  document.addEventListener("contextmenu",e=>{
+    if(menu&&menu.contains(e.target)){e.preventDefault();return}
+    const t=find(e.target);if(!t||e.shiftKey){close();return}
+    e.preventDefault();clearTimeout(hold);if(menu&&from===t&&block)return;
+    const r=t.getBoundingClientRect(),key=!e.clientX&&!e.clientY;open(t,key?r.left+20:e.clientX,key?r.top+20:e.clientY)});
+  /* iPhones have no right-click event, so time the hold here */
+  document.addEventListener("pointerdown",e=>{
+    if(menu&&!menu.contains(e.target))close();
+    block=false;clearTimeout(hold);const t=e.pointerType==="touch"&&find(e.target);if(!t)return;
+    sx=e.clientX;sy0=e.clientY;hold=setTimeout(()=>{block=true;open(t,sx,sy0)},480)});
+  document.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy0)>10)clearTimeout(hold)},{passive:true});
+  ["pointerup","pointercancel"].forEach(n=>document.addEventListener(n,()=>clearTimeout(hold)));
+  /* letting go after a hold must not also open the link or press a menu button */
+  document.addEventListener("click",e=>{if(block){block=false;e.preventDefault();e.stopPropagation()}},true);
+  document.addEventListener("scroll",()=>{if(Math.abs(scrollY-top0)>40)close()},{passive:true});
+  document.addEventListener("keydown",e=>{
+    if(!menu)return;
+    if(e.key==="Escape"){e.stopPropagation();close(true)}
+    else if(e.key==="Tab")close(true);
+    else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const L=[...menu.querySelectorAll("button,a")],i=L.indexOf(document.activeElement);L[(i+(e.key==="ArrowDown"?1:L.length-1))%L.length].focus()}
+  },true);
 })();
 
 /* first-visit popup: shown once per browser, remembered in localStorage. Delete this block to turn it off */

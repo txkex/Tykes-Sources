@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tutorials – Tyke’s Sources</title>
 <meta name="description" content="Tutorials made by me. for any request please join my discord!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tyke’s Sources">
+<meta property="og:title" content="Tutorials – Tyke’s Sources">
+<meta property="og:description" content="Video tutorials for games, jailbreaking and setting things up.">
+<meta property="og:url" content="https://tyke.lol/tutorials.html">
+<meta property="og:image" content="https://tyke.lol/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#9b3fe0">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -47,7 +57,7 @@ function hero(title,sub,stats,h){
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 function empty(){
   const d=mk("div","empty");d.style.setProperty("--h",TUT_H);
-  const big=mk("span","big");big.setAttribute("aria-hidden","true");big.appendChild(mk("span","yt"));
+  const big=mk("span","big");big.setAttribute("aria-hidden","true");big.appendChild(mk("span","pl"));
   d.append(big,mk("h3",null,"No tutorials here yet"),mk("p",null,"New tutorials will show up on this page with each update. Check back soon."));
   return d;
 }

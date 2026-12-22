@@ -20,6 +20,7 @@ https://www.youtube.com/watch?v=VIDEO_ID | Video title
 | `&&text&&` | A description, all on one line |
 | `^tag` | A tag. For more than one: `^xbox,pc` |
 | `$star` | A gold star |
+| `$new=2026-12-22` | Shows it under Recently added for 30 days from that date. Works on tutorials too |
 | `$video` | Treats the link as a video |
 
 Video links go in the group's **Tutorials** dropdown. Google Drive, archive.org and sites the page doesn't recognize need `$video`.
@@ -60,6 +61,7 @@ code or links
 [/notes]
 ```
 
+- If a video starts on a black screen, add `$preview=45` to use the picture from 45 seconds in.
 - Use MP4 (H.264) or WebM for your own files.
 - If a video can't play on the page, it shows a "Watch the video" button.
 
@@ -78,4 +80,5 @@ Answer
 - **T logo link:** `HOME_URL` in `index.html`
 - **First-visit Discord popup:** bottom of `common.js`. It shows once per browser, so use a private window to see it again.
 - **Discord updates:** each push posts new and removed links and new tutorials. The code is `.github/discord.js`, and it needs the `DISCORD_WEBHOOK` secret. Set `PING_ROLE` there to ping a role. For a version number and a message, put `version: 1.7` in `.github/update.txt` with your message under it. `skip: Name, Name` leaves items out. The version graphic is drawn by `.github/graphic.py`.
+- **Dead links:** every Monday `.github/deadlinks.js` checks each link and posts the broken ones to Discord. It needs the `DEADLINK_WEBHOOK` secret.
 - Lines starting with `//` are ignored. Don't use backticks in `tutorials.js` or `faq.js`.
