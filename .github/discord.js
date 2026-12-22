@@ -95,16 +95,17 @@ function readUpdate(before, after) {
 const esc = s => s.replace(/[\\*_~`|[\]<>]/g, "\\$&");
 function embed(title, description) {
   return {
+    username: "Tyke’s Sources", avatar_url: SITE + "/apple-touch-icon.png",
     content: PING_ROLE ? "<@&" + PING_ROLE + ">" : undefined,
     allowed_mentions: { parse: [], roles: PING_ROLE ? [PING_ROLE] : [] },
-    embeds: [{ author: { name: "Tyke’s Sources", url: SITE, icon_url: SITE + "/favicon.png" }, title, description, timestamp: new Date().toISOString() }]
+    embeds: [{ color: 0x9b3fe0, author: { name: "Tyke’s Sources", url: SITE, icon_url: SITE + "/apple-touch-icon.png" }, title, url: SITE, description, footer: { text: "tyke.lol" }, timestamp: new Date().toISOString() }]
   };
 }
 function message(changes, u) {
   const parts = u.text ? ["**" + u.text.replace(/\*\*/g, "").replace(/\n\s*\n/g, "**\n\n**") + "**"] : [];
   for (const name of new Set(changes.map(c => c.section)))
-    parts.push("**" + esc(name) + "**\n" + changes.filter(c => c.section === name).map(c => "- " + c.text).join("\n"));
-  const text = parts.join("\n\n");
+    parts.push("### " + esc(name) + "\n" + changes.filter(c => c.section === name).map(c => "- " + c.text).join("\n"));
+  const text = parts.join("\n");
   return text && embed(u.title, text.length > 4000 ? text.slice(0, text.lastIndexOf("\n", 4000)) + "\n- and more" : text);
 }
 
