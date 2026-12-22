@@ -68,7 +68,7 @@ function compare(before, after, skip = []) {
     let i = removed.findIndex(r => r.url === a.url), word = "Moved";
     if (i < 0) { i = removed.findIndex(r => r.place === a.place && sameSite(a, r)); word = "Updated"; }
     if (i < 0) word = "Added"; else removed.splice(i, 1);
-    if (!skipped(a)) out.push({ section: a.section, text: word + " " + (word === "Added" ? "[" + esc(a.name) + "](" + a.page + ")" : esc(a.name)) });
+    if (!skipped(a)) out.push({ section: a.section, text: word + " " + "[" + esc(a.name) + "](" + a.page + ")" });
   }
   for (const r of removed) if (!skipped(r)) out.push({ section: r.section, text: "Removed " + esc(r.name) });
   /* sections in the order they have on the site */
