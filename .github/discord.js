@@ -1,5 +1,6 @@
 /* Posts to Discord when links or tutorials change. Run by workflows/discord.yml after each push. */
 const { execFileSync } = require("child_process");
+const fs = require("fs"), os = require("os"), path = require("path");
 
 const SITE = "https://tyke.lol";
 const PING_ROLE = ""; // a role ID to ping, or empty to ping nobody
@@ -56,16 +57,20 @@ function siteAt(ref) {
 }
 
 /* returns [{ section, text }], like { section: "Jailbreaks", text: "Added Bad Builder" } */
-function compare(before, after) {
+const labels = u => { try { return new URL(u).hostname.split("."); } catch { return []; } };
+/* moanatv.lfmx.app -> moanatv.live is the same site with a new address */
+const sameSite = (a, b) => a.name === b.name || [[a, b], [b, a]].some(([x, y]) => x.name.length > 3 && x.name !== "Github" && labels(y.url).includes(x.name.toLowerCase()));
+function compare(before, after, skip = []) {
+  const skipped = x => skip.includes(x.name.toLowerCase());
   const has = (list, x) => list.some(y => y.url === x.url && y.place === x.place);
   const added = after.filter(x => !has(before, x)), removed = before.filter(x => !has(after, x)), out = [];
   for (const a of added) {
     let i = removed.findIndex(r => r.url === a.url), word = "Moved";
-    if (i < 0) { i = removed.findIndex(r => r.name === a.name && r.place === a.place); word = "Updated"; }
+    if (i < 0) { i = removed.findIndex(r => r.place === a.place && sameSite(a, r)); word = "Updated"; }
     if (i < 0) word = "Added"; else removed.splice(i, 1);
-    out.push({ section: a.section, text: word + " " + (word === "Added" ? "[" + esc(a.name) + "](" + a.page + ")" : esc(a.name)) });
+    if (!skipped(a)) out.push({ section: a.section, text: word + " " + (word === "Added" ? "[" + esc(a.name) + "](" + a.page + ")" : esc(a.name)) });
   }
-  for (const r of removed) out.push({ section: r.section, text: "Removed " + esc(r.name) });
+  for (const r of removed) if (!skipped(r)) out.push({ section: r.section, text: "Removed " + esc(r.name) });
   /* sections in the order they have on the site */
   const order = [...new Set([...after, ...before].map(x => x.section))];
   return out.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
@@ -73,13 +78,14 @@ function compare(before, after) {
 
 /* .github/update.txt holds the optional title and message. It only counts when it changed in this push. */
 function readUpdate(before, after) {
-  const now = fileAt(after, ".github/update.txt"), u = { title: "Site Update", text: "", since: "" };
+  const now = fileAt(after, ".github/update.txt"), u = { title: "Site Update", graphic: "Update", text: "", since: "", skip: [] };
   if (!now || now === fileAt(before, ".github/update.txt")) return u;
   const rest = [];
   for (const line of now.split(/\r?\n/)) {
-    const m = line.match(/^(version|since):\s*(.*)$/i);
+    const m = line.match(/^(version|since|skip):\s*(.*)$/i);
     if (!m) rest.push(line);
-    else if (/version/i.test(m[1])) { if (m[2]) u.title = "Update V" + m[2].replace(/^v/i, "").trim(); }
+    else if (/version/i.test(m[1])) { if (m[2]) { u.graphic = "V" + m[2].replace(/^v/i, "").trim(); u.title = "Update " + u.graphic; } }
+    else if (/skip/i.test(m[1])) u.skip = m[2].toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
     else u.since = m[2].trim();
   }
   u.text = rest.join("\n").trim();
@@ -91,7 +97,7 @@ function embed(title, description) {
   return {
     content: PING_ROLE ? "<@&" + PING_ROLE + ">" : undefined,
     allowed_mentions: { parse: [], roles: PING_ROLE ? [PING_ROLE] : [] },
-    embeds: [{ author: { name: "Tyke’s Sources", url: SITE, icon_url: SITE + "/favicon.png" }, title, description }]
+    embeds: [{ author: { name: "Tyke’s Sources", url: SITE, icon_url: SITE + "/favicon.png" }, title, description, timestamp: new Date().toISOString() }]
   };
 }
 function message(changes, u) {
@@ -103,7 +109,7 @@ function message(changes, u) {
 }
 
 async function main() {
-  let body;
+  let body, graphic = "Test";
   if (process.env.TEST === "true") {
     body = embed("Test", "Updates are connected. New links and tutorials will be posted here.");
     body.content = undefined;
@@ -112,12 +118,24 @@ async function main() {
     try { if (/^0*$/.test(before)) throw 0; git("cat-file", "-e", before + "^{commit}"); } catch { before = "HEAD~1"; }
     const u = readUpdate(before, "HEAD");
     if (u.since) { git("cat-file", "-e", u.since + "^{commit}"); before = u.since; }
-    body = message(compare(siteAt(before), siteAt("HEAD")), u);
+    body = message(compare(siteAt(before), siteAt("HEAD"), u.skip), u);
+    graphic = u.graphic;
   }
   if (!body) return console.log("No link or tutorial changes.");
+  /* the version graphic. If it cannot be drawn the update is still posted without it */
+  let image;
+  try {
+    const out = path.join(os.tmpdir(), "update.png");
+    execFileSync(process.env.PYTHON || "python3", [path.join(__dirname, "graphic.py"), graphic, out], { stdio: ["ignore", "ignore", "inherit"] });
+    image = fs.readFileSync(out);
+    body.embeds[0].image = { url: "attachment://update.png" };
+  } catch { console.log("::warning::Could not draw the graphic, posting without it."); }
   if (process.env.DRY_RUN) return console.log(JSON.stringify(body, null, 2).replace(/\\n/g, "\n"));
   if (!process.env.DISCORD_WEBHOOK) throw new Error("The DISCORD_WEBHOOK secret is missing.");
-  const res = await fetch(process.env.DISCORD_WEBHOOK.trim(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+  const form = new FormData();
+  form.append("payload_json", JSON.stringify(body));
+  if (image) form.append("files[0]", new Blob([image], { type: "image/png" }), "update.png");
+  const res = await fetch(process.env.DISCORD_WEBHOOK.trim(), { method: "POST", body: form })
     .catch(() => { throw new Error("Could not reach Discord. Check the DISCORD_WEBHOOK secret."); });
   if (!res.ok) throw new Error("Discord refused the message (" + res.status + "). Check the DISCORD_WEBHOOK secret.");
   console.log("Posted to Discord.");
