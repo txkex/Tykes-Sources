@@ -3,7 +3,7 @@ name: Discord updates
 on:
   push:
     branches: [main]
-    paths: [index.html, tutorials.js]
+    paths: [index.html, tutorials.js, .github/update.txt]
   workflow_dispatch: # the "Run workflow" button posts a test message
 
 permissions:
