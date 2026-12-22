@@ -1,0 +1,23 @@
+name: Discord updates
+
+on:
+  push:
+    branches: [main]
+    paths: [index.html, tutorials.js]
+  workflow_dispatch: # the "Run workflow" button posts a test message
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: node .github/discord.js
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          BEFORE: ${{ github.event.before }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' }}

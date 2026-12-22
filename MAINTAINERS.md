@@ -77,4 +77,5 @@ Answer
 
 - **T logo link:** `HOME_URL` in `index.html`
 - **First-visit Discord popup:** bottom of `common.js`. It shows once per browser, so use a private window to see it again.
+- **Discord updates:** each push posts new and removed links and new tutorials. The code is `.github/discord.js`, and it needs the `DISCORD_WEBHOOK` secret. Set `PING_ROLE` there to ping a role.
 - Lines starting with `//` are ignored. Don't use backticks in `tutorials.js` or `faq.js`.
